@@ -162,9 +162,11 @@ export const salesService = {
       });
     }
 
+    const finalData = combinedData.length > 0 ? combinedData : (SEED_QUOTATIONS || []);
+
     return {
       ...res,
-      data: combinedData
+      data: finalData
     };
   },
 

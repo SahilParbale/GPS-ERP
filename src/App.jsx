@@ -11,31 +11,30 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import LoginScreen from './screens/LoginScreen';
 import { AppShellSkeleton, LoginScreenSkeleton } from './components/common/Skeleton';
 
-// Screens
-import DashboardScreen from './screens/DashboardScreen';
-import ProductionScreen from './screens/ProductionScreen';
-import WorkOrderDetailScreen from './screens/WorkOrderDetailScreen';
-import SpindleRegistryScreen from './screens/SpindleRegistryScreen';
-import SpindleDetailScreen from './screens/SpindleDetailScreen';
-import ServiceScreen from './screens/ServiceScreen';
-import InventoryScreen from './screens/InventoryScreen';
-import QualityScreen from './screens/QualityScreen';
-import WorkforceScreen from './screens/WorkforceScreen';
-import DispatchScreen from './screens/DispatchScreen';
-import SalesScreen from './screens/SalesScreen';
-import CustomersScreen from './screens/CustomersScreen';
-import ContactsScreen from './screens/ContactsScreen';
-import SuppliersScreen from './screens/SuppliersScreen';
-import InvoicesScreen from './screens/InvoicesScreen';
-import PaymentsScreen from './screens/PaymentsScreen';
-import PurchaseOrderScreen from './screens/PurchaseOrderScreen';
-import ProformaInvoiceScreen from './screens/ProformaInvoiceScreen';
-import EWayBillScreen from './screens/EWayBillScreen';
-import ReportsScreen from './screens/ReportsScreen';
-import SettingsScreen from './screens/SettingsScreen';
-import DocumentsScreen from './screens/DocumentsScreen';
-import NotificationsScreen from './screens/NotificationsScreen';
-import EmailActivityScreen from './screens/EmailActivityScreen';
+// Screens (Lazy Loaded for Optimal Bundle Splitting & Fast TTI)
+const DashboardScreen = React.lazy(() => import('./screens/DashboardScreen'));
+const ProductionScreen = React.lazy(() => import('./screens/ProductionScreen'));
+const WorkOrderDetailScreen = React.lazy(() => import('./screens/WorkOrderDetailScreen'));
+const SpindleRegistryScreen = React.lazy(() => import('./screens/SpindleRegistryScreen'));
+const SpindleDetailScreen = React.lazy(() => import('./screens/SpindleDetailScreen'));
+const ServiceScreen = React.lazy(() => import('./screens/ServiceScreen'));
+const InventoryScreen = React.lazy(() => import('./screens/InventoryScreen'));
+const QualityScreen = React.lazy(() => import('./screens/QualityScreen'));
+const WorkforceScreen = React.lazy(() => import('./screens/WorkforceScreen'));
+const DispatchScreen = React.lazy(() => import('./screens/DispatchScreen'));
+const SalesScreen = React.lazy(() => import('./screens/SalesScreen'));
+const CustomersScreen = React.lazy(() => import('./screens/CustomersScreen'));
+const SuppliersScreen = React.lazy(() => import('./screens/SuppliersScreen'));
+const InvoicesScreen = React.lazy(() => import('./screens/InvoicesScreen'));
+const PaymentsScreen = React.lazy(() => import('./screens/PaymentsScreen'));
+const PurchaseOrderScreen = React.lazy(() => import('./screens/PurchaseOrderScreen'));
+const ProformaInvoiceScreen = React.lazy(() => import('./screens/ProformaInvoiceScreen'));
+const EWayBillScreen = React.lazy(() => import('./screens/EWayBillScreen'));
+const ReportsScreen = React.lazy(() => import('./screens/ReportsScreen'));
+const SettingsScreen = React.lazy(() => import('./screens/SettingsScreen'));
+const DocumentsScreen = React.lazy(() => import('./screens/DocumentsScreen'));
+const NotificationsScreen = React.lazy(() => import('./screens/NotificationsScreen'));
+const EmailActivityScreen = React.lazy(() => import('./screens/EmailActivityScreen'));
 import PWAUpdatePrompt from './components/pwa/PWAUpdatePrompt';
 import PWAOfflineNotice from './components/pwa/PWAOfflineNotice';
 
@@ -389,7 +388,9 @@ function AppContent() {
 
         {/* Dynamic Screen View */}
         <ErrorBoundary key={currentScreen}>
-          {renderScreen()}
+          <React.Suspense fallback={<AppShellSkeleton message="Loading module..." />}>
+            {renderScreen()}
+          </React.Suspense>
         </ErrorBoundary>
       </div>
 

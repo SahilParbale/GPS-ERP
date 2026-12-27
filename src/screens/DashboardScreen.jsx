@@ -26,7 +26,44 @@ import {
 } from 'lucide-react';
 import { fetchEmailActivityLive } from '../services/emailService';
 
-const PRESET_SUPPLIERS = [];
+const PRESET_SUPPLIERS = [
+  {
+    name: 'Schaeffler India Limited (FAG Spindle Bearings)',
+    contact: 'Markus Weber (+91 20 6608 4000)',
+    address: 'Plot 18, MIDC Industrial Area, Pune',
+    phone: '+91 20 6608 4000',
+    email: 'orders.precision@schaeffler.com',
+    gstin: '27AAACS1209M1Z5',
+    paymentTerms: 'Net 30 Days'
+  },
+  {
+    name: 'Bharat Special Steel Ltd',
+    contact: 'Rajiv Singhania (+91 20 2712 0044)',
+    address: 'Pimpri-Chinchwad, Pune',
+    phone: '+91 20 2712 0044',
+    email: 'sales@bharatspecialsteel.com',
+    gstin: '27AABCB9912K1Z9',
+    paymentTerms: 'Net 30 Days'
+  },
+  {
+    name: 'OTT-Jakob Spanntechnik GmbH',
+    contact: 'Klaus Mueller (+49 8333 9204-0)',
+    address: 'Industriestrasse 3-7, D-87663 Lengwang, Germany',
+    phone: '+49 8333 9204-0',
+    email: 'sales@ott-jakob.de',
+    gstin: 'DE12821903',
+    paymentTerms: 'Advance Wire'
+  },
+  {
+    name: 'Heidenhain India Pvt Ltd',
+    contact: 'Arun Swaminathan (+91 44 4296 2800)',
+    address: 'Chennai / Traunreut, Germany',
+    phone: '+91 44 4296 2800',
+    email: 'info@heidenhain.in',
+    gstin: '33AAACH4491J1ZP',
+    paymentTerms: 'Net 30 Days'
+  }
+];
 
 const SPINDLE_MODELS = [
   { code: 'GPS-HSK-A63-24K', name: 'GPS-HSK-A63-24K (24,000 RPM Motorized Spindle)' },

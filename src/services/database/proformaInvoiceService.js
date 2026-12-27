@@ -220,7 +220,7 @@ export const proformaInvoiceService = {
 
     return {
       ...res,
-      data: normalizedData
+      data: normalizedData.length > 0 ? normalizedData : [DEFAULT_TTB_PROFORMA]
     };
   },
 

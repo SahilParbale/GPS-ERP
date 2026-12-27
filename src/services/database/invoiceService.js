@@ -230,7 +230,7 @@ export const invoiceService = {
 
     return {
       ...res,
-      data: normalizedData
+      data: normalizedData.length > 0 ? normalizedData : [DEFAULT_PS_MAINTENANCE_INVOICE]
     };
   },
 

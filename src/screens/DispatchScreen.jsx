@@ -25,7 +25,68 @@ import {
 } from 'lucide-react';
 
 // Seed Initial Dispatches if none in storage
-const INITIAL_DISPATCHED_HISTORY = [];
+const INITIAL_DISPATCHED_HISTORY = [
+  {
+    id: 'DSP-2026-0091',
+    challanNo: 'DC/2026-27/091',
+    workOrder: 'WO-2026-0145',
+    spindleSerial: 'GPS-2026-0839',
+    spindleModel: 'GPS-HSK-A63-24K',
+    grossWeight: '68.5 kg',
+    customer: 'Tata Advanced Systems Ltd',
+    customerEmail: 'procurement@tataadvanced.com',
+    destination: 'Aerospace SEZ, Adibatla, Hyderabad, Telangana 501510',
+    transporter: 'VRL Logistics Ltd',
+    docketNo: 'LR-2026-88192',
+    vehicleNo: 'MH12AB1234',
+    deliveryMode: 'Dedicated Air-Ride Surface Transport',
+    dispatchDate: '20 Feb 2026',
+    estimatedArrival: '23 Feb 2026',
+    status: 'In Transit',
+    trackingUrl: 'https://www.vrlgroup.in',
+    packagingType: 'Shock-Sensor Hardwood Export Crate with VCI'
+  },
+  {
+    id: 'DSP-2026-0090',
+    challanNo: 'DC/2026-27/090',
+    workOrder: 'WO-2026-0142',
+    spindleSerial: 'GPS-2026-0838',
+    spindleModel: 'GPS-BT40-15K',
+    grossWeight: '54.0 kg',
+    customer: 'Bharat Forge Limited',
+    customerEmail: 'spindle.maintenance@bharatforge.com',
+    destination: 'Mundhwa Industrial Area, Pune 411036',
+    transporter: 'V-Trans India Ltd',
+    docketNo: 'VT-PUN-9921',
+    vehicleNo: 'MH12PQ9012',
+    deliveryMode: 'Local Express Trucking',
+    dispatchDate: '18 Feb 2026',
+    estimatedArrival: '18 Feb 2026',
+    status: 'Delivered',
+    trackingUrl: 'https://vtransgroup.com',
+    packagingType: 'VCI Sealed Crate'
+  },
+  {
+    id: 'DSP-2026-0089',
+    challanNo: 'DC/2026-27/089',
+    workOrder: 'SR-2026-039',
+    spindleSerial: 'GPS-2024-0488',
+    spindleModel: 'GPS-HF-60K',
+    grossWeight: '38.0 kg',
+    customer: 'Linamar India Pvt Ltd',
+    customerEmail: 'accounts@linamar.com',
+    destination: 'Industrial Area-3, Dewas, MP 455001',
+    transporter: 'Blue Dart Express Ltd',
+    docketNo: 'BD-8821903',
+    vehicleNo: 'MH14GH5678',
+    deliveryMode: 'Priority Air Express',
+    dispatchDate: '15 Feb 2026',
+    estimatedArrival: '17 Feb 2026',
+    status: 'Delivered',
+    trackingUrl: 'https://www.bluedart.com',
+    packagingType: 'Acoustic Shock Absorber Crate'
+  }
+];
 
 // Carrier Logistics Partners Directory
 const APPROVED_CARRIERS = [
@@ -228,7 +289,7 @@ export default function DispatchScreen({ onNavigate, onSelectWorkOrder, onSelect
       } catch (e) { }
 
       if (savedHistory.length === 0) {
-        setDispatchedHistory([]);
+        setDispatchedHistory(INITIAL_DISPATCHED_HISTORY);
       } else {
         setDispatchedHistory(savedHistory);
       }

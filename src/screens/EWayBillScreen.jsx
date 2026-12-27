@@ -21,7 +21,68 @@ import { isCleanSlateMode } from '../utils/dataMode';
 import OutlookEmailComposer from '../components/email/OutlookEmailComposer';
 import DocumentPreviewModal from '../components/email/DocumentPreviewModal';
 
-const PRESET_INVOICES = [];
+const PRESET_INVOICES = [
+  {
+    invoice: 'INV-2026-019',
+    customer: 'Tata Advanced Systems',
+    customerFullName: 'Tata Advanced Systems Ltd',
+    customerGstin: '36AAACT2718E1ZQ',
+    address: 'Aerospace SEZ, Adibatla, Hyderabad, Telangana 501510',
+    state: 'Telangana',
+    pin: '501510',
+    transporter: 'VRL Logistics Ltd',
+    transporterId: '27AABCV9012T1Z8',
+    vehicle: 'MH12AB1234',
+    mode: 'Road',
+    distance: 540,
+    product: 'GPS-HSK-A63-24K Precision Motorized Spindle Unit',
+    hsn: '84669390',
+    qty: 1,
+    unit: 'NOS',
+    taxable: 842000,
+    gst: 18
+  },
+  {
+    invoice: 'INV-2026-028',
+    customer: 'Godrej & Boyce',
+    customerFullName: 'Godrej & Boyce Aerospace',
+    customerGstin: '27AAACG0561F1Z2',
+    address: 'Plant 14, Pirojshanagar, Vikhroli, Mumbai 400079',
+    state: 'Maharashtra',
+    pin: '400079',
+    transporter: 'Blue Dart Express Ltd',
+    transporterId: '27AABCB1234T1Z0',
+    vehicle: 'MH14GH5678',
+    mode: 'Road',
+    distance: 165,
+    product: 'GPS-HF-60K Ultra High-Speed Aerospace Spindle Unit',
+    hsn: '84669390',
+    qty: 1,
+    unit: 'NOS',
+    taxable: 1250000,
+    gst: 18
+  },
+  {
+    invoice: 'INV-2026-021',
+    customer: 'Bharat Forge',
+    customerFullName: 'Bharat Forge Limited',
+    customerGstin: '27AAACB0565F1ZS',
+    address: 'Mundhwa Industrial Area, Pune, Maharashtra 411036',
+    state: 'Maharashtra',
+    pin: '411036',
+    transporter: 'V-Trans India Ltd',
+    transporterId: '27AABCV8811K1Z2',
+    vehicle: 'MH12PQ9012',
+    mode: 'Road',
+    distance: 28,
+    product: 'GPS-BT40 Spindle Rebuild Unit & Tooling',
+    hsn: '84669390',
+    qty: 1,
+    unit: 'NOS',
+    taxable: 544322,
+    gst: 18
+  }
+];
 
 export default function EWayBillScreen({ onNavigate, onNotify }) {
   const [isCleanSlate, setIsCleanSlate] = useState(isCleanSlateMode());

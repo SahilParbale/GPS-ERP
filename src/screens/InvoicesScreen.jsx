@@ -22,7 +22,62 @@ import {
 } from 'lucide-react';
 import OutlookEmailComposer from '../components/email/OutlookEmailComposer';
 
-const PRESET_CUSTOMERS = [];
+const PRESET_CUSTOMERS = [
+  {
+    name: 'Tata Advanced Systems Ltd',
+    email: 'procurement@tataadvanced.com',
+    contact: 'Naveen Reddy (+91 94401 23456)',
+    billingAddress: 'Aerospace SEZ, Adibatla, Hyderabad, Telangana 501510',
+    gstin: '36AAACT2718E1ZQ',
+    state: '36-Telangana',
+    defaultSO: 'PO-TASL-2026-8812'
+  },
+  {
+    name: 'Bharat Forge Limited',
+    email: 'spindle.maintenance@bharatforge.com',
+    contact: 'Amit Kulkarni (+91 98221 54321)',
+    billingAddress: 'Mundhwa Industrial Area, Pune, Maharashtra 411036',
+    gstin: '27AAACB0565F1ZS',
+    state: '27-Maharashtra',
+    defaultSO: 'BFL/CHAKAN/2026/884'
+  },
+  {
+    name: 'Linamar India Private Limited',
+    email: 'accounts@linamar.com',
+    contact: 'Rajesh Verma (+91 72722 88120)',
+    billingAddress: 'Survey No. 332/3, Industrial Area-3, Dewas, MP 455001',
+    gstin: '23AACCL5351J1ZM',
+    state: '23-Madhya Pradesh',
+    defaultSO: 'LIN/DEWAS/2026/192'
+  },
+  {
+    name: 'Kirloskar Oil Engines Ltd',
+    email: 'maintenance@kirloskar.com',
+    contact: 'Sunil Joshi (+91 20 2581 0341)',
+    billingAddress: 'Laxmanrao Kirloskar Road, Khadki, Pune 411003',
+    gstin: '27AAACK1422G1ZZ',
+    state: '27-Maharashtra',
+    defaultSO: 'KOEL/PO/2026/0411'
+  },
+  {
+    name: 'Godrej & Boyce Aerospace',
+    email: 'aerospace.procurement@godrej.com',
+    contact: 'Mahesh Narang (+91 22 6796 2200)',
+    billingAddress: 'Plant 14, Pirojshanagar, Vikhroli, Mumbai 400079',
+    gstin: '27AAACG0561F1Z2',
+    state: '27-Maharashtra',
+    defaultSO: 'GBA/AERO/PO/1192'
+  },
+  {
+    name: 'Mahindra Heavy Engines Ltd',
+    email: 'jagtap.prashant@mahindra.com',
+    contact: 'Prashant Jagtap (+91 2135 647000)',
+    billingAddress: 'Plot A-1, Chakan Industrial Area Phase II, Pune 410501',
+    gstin: '27AABCM8821M1ZX',
+    state: '27-Maharashtra',
+    defaultSO: 'MHE/ENG3/2026/410'
+  }
+];
 
 export default function InvoicesScreen({ onNotify, onNavigate }) {
   // Mobile master-detail view switching & actions tray

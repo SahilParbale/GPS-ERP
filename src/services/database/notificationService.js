@@ -6,13 +6,60 @@ import { supabase, isConfigured } from '../supabase/supabaseClient';
  * Manages persistent notifications, header alert bell, shop floor push alerts,
  * and Supabase Realtime event subscriptions.
  */
+const SEED_NOTIFICATIONS = [
+  {
+    id: 'notif-001',
+    notification_type: 'Low Stock Alert',
+    title: 'Low Stock Alert: FAG Bearings HC7008',
+    message: 'Ceramic angular contact bearings FAG-HC7008 dropped to 8 pairs. Reorder threshold is 12.',
+    priority: 'Urgent',
+    is_read: false,
+    related_module: 'Inventory',
+    related_record_id: 'ITEM-BRG-7008',
+    created_at: '2026-03-08T07:30:00Z'
+  },
+  {
+    id: 'notif-002',
+    notification_type: 'QC Passed',
+    title: 'QC Passed: Spindle GPS-2026-0841',
+    message: 'Spindle GPS-2026-0841 passed final dynamic balance audit (Grade G0.4 @ 15,000 RPM).',
+    priority: 'Normal',
+    is_read: false,
+    related_module: 'Quality',
+    related_record_id: 'GPS-2026-0841',
+    created_at: '2026-03-08T08:15:00Z'
+  },
+  {
+    id: 'notif-003',
+    notification_type: 'Overdue Work Order',
+    title: 'Thermal Test Complete: WO-2026-0148',
+    message: 'Spindle GPS-2026-0842 completed 4-hour thermal run-in test with front bearing rise at 14.2°C.',
+    priority: 'Normal',
+    is_read: false,
+    related_module: 'Manufacturing',
+    related_record_id: 'WO-2026-0148',
+    created_at: '2026-03-08T09:45:00Z'
+  },
+  {
+    id: 'notif-004',
+    notification_type: 'Dispatch Ready',
+    title: 'Dispatch Ready: WO-2026-0150 (Godrej Aerospace)',
+    message: 'Spindle GPS-2026-0844 crated and staged in Bay 6 with approved Delivery Challan DC/2026-27/092.',
+    priority: 'Normal',
+    is_read: true,
+    related_module: 'Logistics',
+    related_record_id: 'WO-2026-0150',
+    created_at: '2026-03-07T14:20:00Z'
+  }
+];
+
 export const notificationService = {
   /**
    * Fetch notifications with optional filters
    * @param {object} [options]
    */
   async getNotifications(options = {}) {
-    return await baseService.select('notifications', {
+    const res = await baseService.select('notifications', {
       select: `
         id,
         recipient_id,
@@ -32,6 +79,11 @@ export const notificationService = {
       ascending: options.ascending ?? false,
       ...options
     });
+
+    if (!res.data || res.data.length === 0) {
+      return { data: SEED_NOTIFICATIONS, error: null, count: SEED_NOTIFICATIONS.length };
+    }
+    return res;
   },
 
   /**

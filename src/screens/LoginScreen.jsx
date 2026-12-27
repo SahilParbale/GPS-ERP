@@ -214,7 +214,7 @@ export default function LoginScreen() {
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: 'clamp(14px, 2vh, 24px) clamp(20px, 2.5vw, 36px)',
-          background: 'linear-gradient(135deg, rgba(62, 10, 26, 0.96) 0%, rgba(38, 6, 16, 0.90) 45%, rgba(18, 3, 8, 0.70) 100%), url(/spindle_bg.jpg) center center / cover no-repeat',
+          background: 'linear-gradient(135deg, rgba(62, 10, 26, 0.96) 0%, rgba(38, 6, 16, 0.90) 45%, rgba(18, 3, 8, 0.70) 100%), url(/spindle_bg.webp) center center / cover no-repeat',
           color: '#FFFFFF',
           minHeight: '100vh',
           boxSizing: 'border-box',
