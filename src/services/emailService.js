@@ -5,7 +5,7 @@
 import { emailService as dbEmailService } from './database/emailService';
 import { supabase } from './supabase/supabaseClient';
 
-export const DEFAULT_SENDER = 'sales@gpsspindle.com';
+export const DEFAULT_SENDER = 'sales@gpsspindles.com';
 
 // Customer email mapping helper
 export const CUSTOMER_EMAILS = {

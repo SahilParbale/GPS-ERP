@@ -24,6 +24,7 @@ import {
   SUPPLIER_EMAILS
 } from '../services/emailService';
 import { emailService as dbEmailService } from '../services/database/emailService';
+import { outlookLiveService } from '../services/outlookLiveService';
 import { INTERNAL_GPS_CCS } from '../data/contactsData';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -491,6 +492,11 @@ export default function EmailActivityScreen({ onNavigate, onNotify }) {
   // Inline Quick Reply inside Reading Pane
   const [inlineReplyOpen, setInlineReplyOpen] = useState(false);
   const [inlineReplyText, setInlineReplyText] = useState('');
+  const [outlookStatus, setOutlookStatus] = useState({
+    connected: false,
+    mailbox: DEFAULT_SENDER,
+    loading: true,
+  });
 
   // Persist to localStorage
   useEffect(() => {
@@ -499,11 +505,86 @@ export default function EmailActivityScreen({ onNavigate, onNotify }) {
     } catch (_e) {}
   }, [emails]);
 
-  // Sync with Live Supabase Database
+  // Sync with Live Microsoft 365 Outlook + Supabase Database
   const syncWithLiveDatabase = async () => {
     setIsLoading(true);
     try {
-      const res = await fetchEmailActivityLive();
+      // 1. Check live Microsoft Graph Outlook connection
+      let liveFetched = [];
+      try {
+        const statusRes = await outlookLiveService.getStatus();
+        if (statusRes?.connected) {
+          setOutlookStatus({
+            connected: true,
+            mailbox: statusRes.mailbox || DEFAULT_SENDER,
+            loading: false,
+          });
+          const [inboxRes, sentRes, draftRes, archiveRes, deletedRes, junkRes] = await Promise.all([
+            outlookLiveService.listMessages({ folder: 'inbox', top: 35 }),
+            outlookLiveService.listMessages({ folder: 'sent', top: 25 }),
+            outlookLiveService.listMessages({ folder: 'drafts', top: 20 }),
+            outlookLiveService.listMessages({ folder: 'archive', top: 15 }),
+            outlookLiveService.listMessages({ folder: 'deleted', top: 15 }),
+            outlookLiveService.listMessages({ folder: 'junk', top: 15 }),
+          ]);
+          const mapLive = (arr, folder) =>
+            (Array.isArray(arr) ? arr : []).map(m => ({
+              id: m.id,
+              folder,
+              tab: m.tab || 'focused',
+              sender: m.sender || m.senderEmail || 'Sender',
+              senderEmail: m.senderEmail || '',
+              senderOrg: folder === 'sent' ? 'General Precision Spindles Pvt. Ltd.' : (m.sender || ''),
+              recipient: m.recipient || statusRes.mailbox || DEFAULT_SENDER,
+              recipientName: m.recipientName || m.recipient || '',
+              customer: folder === 'inbox' ? (m.sender || m.senderEmail) : (m.recipientName || m.recipient),
+              allRecipients: m.allRecipients || [m.recipient].filter(Boolean),
+              cc: m.cc || [],
+              subject: m.subject || '(No subject)',
+              date: m.date || '',
+              timestamp: m.timestamp || Date.now(),
+              documentId: '',
+              documentType: 'Outlook Mail',
+              category: 'Outlook Live',
+              categoryColor: '#0078D4',
+              status: m.status || (folder === 'sent' ? 'Sent' : 'Received'),
+              isUnread: Boolean(m.isUnread),
+              isFlagged: Boolean(m.isFlagged),
+              isPinned: false,
+              hasAttachments: Boolean(m.hasAttachments),
+              attachment: m.hasAttachments ? { name: 'Loading attachments...', size: '', type: 'file' } : null,
+              body: m.preview || '',
+              source: 'outlook_live',
+            }));
+
+          liveFetched = [
+            ...mapLive(inboxRes?.messages, 'inbox'),
+            ...mapLive(sentRes?.messages, 'sent'),
+            ...mapLive(draftRes?.messages, 'drafts'),
+            ...mapLive(archiveRes?.messages, 'archive'),
+            ...mapLive(deletedRes?.messages, 'deleted'),
+            ...mapLive(junkRes?.messages, 'junk'),
+          ];
+          // Pure live Outlook mailbox when connected (no mock emails mixed in!)
+          setEmails(liveFetched);
+          setCurrentFolder('inbox');
+          const firstInbox = liveFetched.find(x => x.folder === 'inbox') || liveFetched[0] || null;
+          setSelectedEmailId(firstInbox ? firstInbox.id : null);
+        } else {
+          setOutlookStatus({
+            connected: false,
+            mailbox: statusRes?.mailbox || DEFAULT_SENDER,
+            loading: false,
+          });
+        }
+      } catch (_graphErr) {
+        setOutlookStatus(prev => ({ ...prev, loading: false }));
+      }
+
+      // 2. Also merge ERP email_activity rows ONLY when Outlook isn't live
+      const res = liveFetched.length === 0 && !outlookStatus.connected
+        ? await fetchEmailActivityLive()
+        : { data: [] };
       if (!res.error && Array.isArray(res.data) && res.data.length > 0) {
         setEmails(prev => {
           const updated = [...prev];
@@ -547,11 +628,27 @@ export default function EmailActivityScreen({ onNavigate, onNotify }) {
           return updated;
         });
       }
-      if (onNotify) onNotify('Synchronized with Microsoft 365 Exchange Gateway.');
+      if (onNotify) {
+        onNotify(
+          liveFetched.length > 0
+            ? `Synced ${liveFetched.length} live Outlook emails from ${outlookStatus.mailbox || DEFAULT_SENDER}.`
+            : 'Synchronized with Microsoft 365 Exchange Gateway.'
+        );
+      }
     } catch (_err) {
       if (onNotify) onNotify('Exchange sync completed with local cached records.');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleConnectOutlook = async () => {
+    const res = await outlookLiveService.getConnectUrl(window.location.href);
+    if (res?.auth_url) {
+      window.open(res.auth_url, '_blank', 'noopener,noreferrer');
+      if (onNotify) onNotify('Complete Microsoft 365 sign-in, then click Sync.');
+    } else if (onNotify) {
+      onNotify(res?.message || 'Unable to start Outlook connection.', 'warning');
     }
   };
 
@@ -623,18 +720,54 @@ export default function EmailActivityScreen({ onNavigate, onNotify }) {
   }, [emails, selectedEmailId, filteredEmails]);
 
   // Actions
-  const handleSelectEmail = (mail) => {
+  const handleSelectEmail = async (mail) => {
     setSelectedEmailId(mail.id);
     setIsMobileReaderOpen(true);
     setInlineReplyOpen(false);
     if (mail.isUnread) {
       setEmails(prev => prev.map(e => e.id === mail.id ? { ...e, isUnread: false } : e));
+      if (mail.source === 'outlook_live') {
+        outlookLiveService.markRead(mail.id, true).catch(() => {});
+      }
+    }
+    // Fetch full live message body & attachment list from Microsoft Graph
+    if (mail.source === 'outlook_live' && !mail._fullLoaded) {
+      try {
+        const detail = await outlookLiveService.getMessage(mail.id, mail.folder);
+        if (detail?.success && detail?.message) {
+          const dm = detail.message;
+          const plain = (dm.bodyContent || mail.body || '')
+            .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/&nbsp;/g, ' ')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+          const firstAtt = Array.isArray(dm.attachments) && dm.attachments.length > 0 ? dm.attachments[0] : null;
+          setEmails(prev => prev.map(e => e.id === mail.id ? {
+            ...e,
+            body: dm.bodyContentType?.toLowerCase() === 'text' ? (dm.bodyContent || e.body) : (plain || e.body),
+            hasAttachments: Array.isArray(dm.attachments) && dm.attachments.length > 0,
+            attachment: firstAtt ? {
+              id: firstAtt.id,
+              name: firstAtt.name,
+              size: `${Math.max(1, Math.round((firstAtt.size || 0) / 1024))} KB`,
+              type: firstAtt.contentType || 'file',
+            } : e.attachment,
+            _fullLoaded: true,
+          } : e));
+        }
+      } catch (_e) {}
     }
   };
 
   const handleToggleFlag = (mailId, e) => {
     if (e) e.stopPropagation();
-    setEmails(prev => prev.map(m => m.id === mailId ? { ...m, isFlagged: !m.isFlagged } : m));
+    const target = emails.find(m => m.id === mailId);
+    const nextFlag = !target?.isFlagged;
+    setEmails(prev => prev.map(m => m.id === mailId ? { ...m, isFlagged: nextFlag } : m));
+    if (target?.source === 'outlook_live') {
+      outlookLiveService.setFlag(mailId, nextFlag).catch(() => {});
+    }
     if (onNotify) onNotify('Updated follow-up flag.');
   };
 
@@ -645,12 +778,21 @@ export default function EmailActivityScreen({ onNavigate, onNotify }) {
 
   const handleToggleRead = (mailId, e) => {
     if (e) e.stopPropagation();
-    setEmails(prev => prev.map(m => m.id === mailId ? { ...m, isUnread: !m.isUnread } : m));
+    const target = emails.find(m => m.id === mailId);
+    const nextUnread = !target?.isUnread;
+    setEmails(prev => prev.map(m => m.id === mailId ? { ...m, isUnread: nextUnread } : m));
+    if (target?.source === 'outlook_live') {
+      outlookLiveService.markRead(mailId, !nextUnread).catch(() => {});
+    }
   };
 
   const handleDeleteEmail = (mailId, e) => {
     if (e) e.stopPropagation();
+    const target = emails.find(m => m.id === mailId);
     setEmails(prev => prev.map(m => m.id === mailId ? { ...m, folder: 'deleted' } : m));
+    if (target?.source === 'outlook_live') {
+      outlookLiveService.deleteMessage(mailId).catch(() => {});
+    }
     if (onNotify) onNotify('Moved message to Deleted Items.');
     if (selectedEmailId === mailId) {
       const remaining = filteredEmails.filter(m => m.id !== mailId);
@@ -660,7 +802,11 @@ export default function EmailActivityScreen({ onNavigate, onNotify }) {
 
   const handleArchiveEmail = (mailId, e) => {
     if (e) e.stopPropagation();
+    const target = emails.find(m => m.id === mailId);
     setEmails(prev => prev.map(m => m.id === mailId ? { ...m, folder: 'archive' } : m));
+    if (target?.source === 'outlook_live') {
+      outlookLiveService.moveMessage(mailId, 'archive').catch(() => {});
+    }
     if (onNotify) onNotify('Archived conversation.');
     if (selectedEmailId === mailId) {
       const remaining = filteredEmails.filter(m => m.id !== mailId);
@@ -781,15 +927,25 @@ export default function EmailActivityScreen({ onNavigate, onNotify }) {
     if (onNotify) onNotify(`Transmission dispatched via Exchange to ${newRecord.customer}`);
   };
 
-  // Send quick inline reply
-  const handleSendQuickReply = () => {
-    if (!inlineReplyText.trim()) return;
+  // Send quick inline reply (real Microsoft Graph reply for live Outlook messages)
+  const handleSendQuickReply = async () => {
+    if (!inlineReplyText.trim() || !selectedEmail) return;
+    const replyBody = inlineReplyText.trim();
+
+    if (selectedEmail.source === 'outlook_live') {
+      const res = await outlookLiveService.reply(selectedEmail.id, replyBody);
+      if (!res?.success) {
+        if (onNotify) onNotify(res?.message || 'Failed to send Outlook reply.', 'error');
+        return;
+      }
+    }
+
     const newRecord = {
       id: `msg-reply-${Date.now()}`,
       folder: 'sent',
       tab: 'focused',
-      sender: 'Rahul Patil',
-      senderEmail: DEFAULT_SENDER,
+      sender: 'GPS Sales',
+      senderEmail: outlookStatus.mailbox || DEFAULT_SENDER,
       senderOrg: 'General Precision Spindles Pvt. Ltd.',
       recipient: selectedEmail.recipient || selectedEmail.senderEmail,
       recipientName: selectedEmail.recipientName || selectedEmail.sender,
@@ -803,18 +959,24 @@ export default function EmailActivityScreen({ onNavigate, onNotify }) {
       documentType: selectedEmail.documentType,
       category: selectedEmail.category,
       categoryColor: selectedEmail.categoryColor,
-      status: 'Delivered',
+      status: 'Sent',
       isUnread: false,
       isFlagged: false,
       isPinned: false,
       hasAttachments: false,
-      body: inlineReplyText
+      body: replyBody
     };
 
     setEmails(prev => [newRecord, ...prev]);
     setInlineReplyText('');
     setInlineReplyOpen(false);
-    if (onNotify) onNotify('Quick reply sent via Exchange Gateway.');
+    if (onNotify) {
+      onNotify(
+        selectedEmail.source === 'outlook_live'
+          ? `Reply sent live from ${outlookStatus.mailbox}!`
+          : 'Quick reply sent via Exchange Gateway.'
+      );
+    }
   };
 
   // Export CSV
@@ -1696,11 +1858,31 @@ export default function EmailActivityScreen({ onNavigate, onNotify }) {
               </button>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <div style={{ fontSize: '11px', color: '#605e5c', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#107c41' }} />
-                <span>Exchange Connected</span>
-              </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <button
+                type="button"
+                className="outlook-ribbon-action-btn"
+                onClick={syncWithLiveDatabase}
+                disabled={isLoading}
+                title="Sync live emails from Microsoft 365"
+              >
+                <RefreshCw size={13} className={isLoading ? 'spin' : ''} />
+                <span>{isLoading ? 'Syncing...' : 'Sync'}</span>
+              </button>
+              {outlookStatus.connected ? (
+                <div style={{ fontSize: '11px', color: '#15803d', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '5px', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '999px', padding: '2px 9px' }}>
+                  <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#16a34a' }} />
+                  <span>Live: {outlookStatus.mailbox}</span>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleConnectOutlook}
+                  style={{ fontSize: '11px', color: '#ffffff', background: '#0078D4', border: 'none', borderRadius: '4px', padding: '4px 10px', fontWeight: 600, cursor: 'pointer' }}
+                >
+                  Connect Outlook
+                </button>
+              )}
             </div>
           </div>
 
